@@ -41,14 +41,44 @@ std::vector<coordinate> create_1Dgrid(int radius) {
     return grid;
 }
 
+std::vector<float> calculate_brightness(std::vector<coordinate> grid, coordinate lightsource){
+    std::vector<float> brightness;
+    for (coordinate point: grid){
+        float scalar = point.x * lightsource.x + point.y * lightsource.y + point.z * lightsource.z;
+        scalar /= (point.x*point.x + point.y*point.y + point.z*point.z);
+        if ((scalar > 0) && (point.z != 0)) {
+            brightness.push_back(scalar);
+        } else {
+            brightness.push_back(0);
+        };
+    }
+    return brightness;
+}
 
+int ascii_index(float value, int length){
+    float var = value * length;
+    int index = static_cast<int>(var);
+    return index;
+}
 
 
 int main() {
-    std::vector<coordinate> grid = create_1Dgrid(500);
-    for (auto i: grid){
-        std::cout <<  "(" << i.x << ", " << i.y << ", " << i.z << ")" ;
+    int radius = 25;
+    std::vector<coordinate> grid = create_1Dgrid(radius);
+    string ASCII_GRAYSCALE = " .:-=+*#%@";
+    coordinate lightsource;
+    lightsource.x = 13;
+    lightsource.y = 13;
+    lightsource.z = sqrt(radius*radius - 338);
+    std::vector<float> brightness = calculate_brightness(grid, lightsource);
+    int diameter = 2 * radius+1;
+    for (int i = 0; i < diameter; i++) {
+        for (int j = 0; j < 2*radius + 1; j++) {
+            std::cout << ASCII_GRAYSCALE[ascii_index(brightness[i * diameter + j], 10)] << ASCII_GRAYSCALE[ascii_index(brightness[i * diameter + j], 10)];
+        };
+        std::cout << endl;
     }
+
     return 0;
 }
 
