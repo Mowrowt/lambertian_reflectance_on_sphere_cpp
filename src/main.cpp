@@ -112,37 +112,61 @@ int main() {
 
     // Detta kommer bli tre sidor av en kub som vi kan använda för att se om shaders funkar senare :)
     GLfloat vertices[] = {
-        //triangel 1
-        -0.5f, 0.5f, -0.5f,     0,0,-1.0,
-        0.5f, 0.5f, -0.5f,      0,0,-1.0,
-        -0.5f, -0.5f, -0.5f,    0,0,-1.0,
+        // --- Befintliga sidor ---
+        // Baksida (z = -0.5f, normal: 0, 0, -1)
+        -0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
+         0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
+        -0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
 
-        //triangel 2
-        -0.5f, -0.5f, -0.5f,    0,0,-1.0,
-        0.5f, 0.5f, -0.5f,      0,0,-1.0,
-        0.5f, -0.5f, -0.5f,     0,0,-1.0,
+        -0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
+         0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
+         0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
 
-        //trainagel 3
-        -0.5f, 0.5f, 0.5f,      0,0,1.0,
-        0.5f, 0.5f, 0.5f,       0,0,1.0,
-        -0.5f, -0.5f, 0.5f,     0,0,1.0,
+        // Framsida (z = 0.5f, normal: 0, 0, 1)
+        -0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
+         0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
+        -0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
 
-        //triangel 4
-        -0.5f, -0.5f, 0.5f,     0,0,1.0,
-        0.5f, 0.5f, 0.5f,       0,0,1.0,
-        0.5f, -0.5f, 0.5f,      0,0,1.0,
+        -0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
+         0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
+         0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
 
-        //triangel 5
-        0.5, -0.5, 0.5,         1.0,0,0,
-        0.5, 0.5, 0.5,          1.0,0,0,
-        0.5, -0.5, -0.5,        1.0,0,0,
+        // Högersida (x = 0.5f, normal: 1, 0, 0)
+         0.5f, -0.5f,  0.5f,    1.0f,  0.0f,  0.0f,
+         0.5f,  0.5f,  0.5f,    1.0f,  0.0f,  0.0f,
+         0.5f, -0.5f, -0.5f,    1.0f,  0.0f,  0.0f,
 
-        //triangel 6
-        
-        0.5, -0.5f, -0.5f,      1.0,0,0,
-        0.5, 0.5f, 0.5f,        1.0,0,0,
-        0.5, 0.5f, -0.5f,       1.0,0,0,
+         0.5f, -0.5f, -0.5f,    1.0f,  0.0f,  0.0f,
+         0.5f,  0.5f,  0.5f,    1.0f,  0.0f,  0.0f,
+         0.5f,  0.5f, -0.5f,    1.0f,  0.0f,  0.0f,
 
+        // --- Resterande sidor ---
+        // Vänstersida (x = -0.5f, normal: -1, 0, 0)
+        -0.5f,  0.5f,  0.5f,   -1.0f,  0.0f,  0.0f,
+        -0.5f,  0.5f, -0.5f,   -1.0f,  0.0f,  0.0f,
+        -0.5f, -0.5f, -0.5f,   -1.0f,  0.0f,  0.0f,
+
+        -0.5f, -0.5f, -0.5f,   -1.0f,  0.0f,  0.0f,
+        -0.5f, -0.5f,  0.5f,   -1.0f,  0.0f,  0.0f,
+        -0.5f,  0.5f,  0.5f,   -1.0f,  0.0f,  0.0f,
+
+        // Ovansida / topp (y = 0.5f, normal: 0, 1, 0)
+        -0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f,
+        -0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f,
+         0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f,
+
+         0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f,
+         0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f,
+        -0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f,
+
+        // Undersida / botten (y = -0.5f, normal: 0, -1, 0)
+        -0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f,
+        -0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f,
+         0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f,
+
+         0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f,
+         0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f,
+        -0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f
     };
 
     // Här skapar vi fönstret som kommer visa våra fina renderingar!
@@ -170,18 +194,52 @@ int main() {
     // Denna definierar koordinaterna i fönstret. Detta kommer bli vikigt för att inte stretcha våra bilder.
     glViewport(0,0,800,800);
 
+    //============SHADERS============================================
+
+    GLuint VAO, VBO;
+
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
+
+    glBindVertexArray(VAO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3*sizeof(float)));
+    glEnableVertexAttribArray(0);
+    glEnableVertexAttribArray(1);
+
+
+    ShaderProgramSource source = ParseShader("build/res/shaders/lambertian_reflectance.shader");
+
+    unsigned int shader = CreateShader(source.VertexSource, source.FragmentSource);
+    glUseProgram(shader);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+    //===============================================================
+    
     // Ändrar bakgrundsfärg
     glClearColor(0.07f, 0.13f, 0.17f, 1.0f);
 
-    // Jag tror denna funktionen typ sätter färgen eller något för om man tar bort den registreras inte ändringarna.
-    glClear(GL_COLOR_BUFFER_BIT);
-
-    glfwSwapBuffers(window);
+    
+    int timeLoc  = glGetUniformLocation(shader, "uTime");
+    int colorLoc = glGetUniformLocation(shader, "uColor");
 
     while (!glfwWindowShouldClose(window))
     {
         // Clearar med filter för depth så vi inte målar saker som är bakom annat.
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        float timeValue = static_cast<float>(glfwGetTime());
+
+        if (timeLoc != -1)
+            glUniform1f(timeLoc, timeValue);
+            
+        glBindVertexArray(VAO);
+        glDrawArrays(GL_TRIANGLES, 0, 36);    
 
         glfwSwapBuffers(window);
 
