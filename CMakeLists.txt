@@ -1,21 +1,15 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.16)
+project(opengl_playground LANGUAGES C CXX)
 
-project(MyApp
-  VERSION 0.1.0
-  DESCRIPTION "Short project summary"
-  LANGUAGES CXX
-)
-
-# Enforce C++20 and avoid non-standard compiler extensions
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Export compile_commands.json for IDEs and clangd
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+find_package(glfw3 REQUIRED)
+find_package(OpenGL REQUIRED)
+
+add_library(glad STATIC external/glad/src/glad.c)
+target_include_directories(glad PUBLIC external/glad/include)
 
 add_executable(app src/main.cpp)
-
-# Scope headers and libraries to this target
-target_include_directories(app PRIVATE include)
-target_compile_features(app PRIVATE cxx_std_20)
+target_include_directories(app PRIVATE /usr/include)
+target_link_libraries(app PRIVATE glad glfw OpenGL::GL dl pthread)
