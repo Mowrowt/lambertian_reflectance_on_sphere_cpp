@@ -171,17 +171,17 @@ void transpose(float matrixTranspose[3][3], const float matrix[3][3])
 
 
 
-void xRotationMatrix(float rotationMatrix[3][3],float standardToNew[3][3], float angle)
+void xRotationMatrix(float rotationMatrix[3][3],float newToStandard[3][3], float angle)
 {
     float c = cosf(angle);
     float s = sinf(angle);
-    float newToStandard[3][3];
+    float standardToNew[3][3];
 
     for(int i = 0; i<3; i++)
     {
         for (int j = 0; j<3; j++)
         {
-            newToStandard[i][j] = standardToNew[j][i];
+            standardToNew[i][j] = newToStandard[j][i];
         }
     }
 
@@ -328,8 +328,8 @@ int main() {
     int rotLoc = glGetUniformLocation(shader, "uRotation");
 
     float axis[3] = {1,1,1};
-    float standardToNew[3][3];
-    ONBasis(standardToNew, axis);
+    float newToStandard[3][3];
+    ONBasis(newToStandard, axis);
 
 
 
@@ -340,7 +340,7 @@ int main() {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         float timeValue = static_cast<float>(glfwGetTime());
         float rotationMatrix[3][3];
-        xRotationMatrix(rotationMatrix, standardToNew, timeValue);
+        xRotationMatrix(rotationMatrix, newToStandard, timeValue);
         if (rotLoc != -1)
             glUniformMatrix3fv(rotLoc, 1, GL_TRUE, &rotationMatrix[0][0]);
             
