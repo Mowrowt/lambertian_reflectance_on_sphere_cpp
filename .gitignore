@@ -9,3 +9,5 @@ build/
 !build/res/
 !build/res/shaders/
 !build/res/shaders/**
+!mathematics/
+!mathematics/**

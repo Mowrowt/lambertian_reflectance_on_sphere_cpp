@@ -16,7 +16,7 @@ void main()
 {
     vec3 animatedPos = rotateDiagonal(aPos, uTime);
     vec3 animatedNormal = normalize(rotateDiagonal(n, uTime));
-    vec3 L = normalize(vec3(-1.0, 2.0, -1.0));
+    vec3 L = normalize(vec3(-1.0, 1.0, -1.0));
     lightIntensity = max(0.1, dot(animatedNormal, L));
     gl_Position = vec4(animatedPos, 1.0);
     

@@ -100,6 +100,52 @@ static unsigned int CreateShader(const std::string& vertexShader, const std::str
     return program;
 }
 
+void CrossProduct(float newVec[3], const float firstVec[3], const float secondVec[3])
+{
+    for (int i = 0; i<3; i++){
+        int indexOne = (i+1)%3;
+        int indexTwo = (i+2)%3;
+        newVec[i] = firstVec[indexOne] * secondVec[indexTwo] - firstVec[indexTwo] * secondVec[indexOne];
+
+
+    }
+}
+
+// Create an ON matrix with the first direction being specified
+void ONBasis(float changeOfBasisMatrix[3][3], float firstVector[3])
+{
+    float firstVectorNorm = sqrt((firstVector[0] * firstVector[0] + firstVector[1] * firstVector[1] + firstVector[2] * firstVector[2]));
+    for (int i = 0; i<3; i++)
+        firstVector[i] /= firstVectorNorm;
+    float linearilyindependent[3] = {0,0,0};
+    float value = fabsf(firstVector[0]);
+    int k = 0;
+    for (int i = 1; i<3; i++){
+        if (fabsf(firstVector[i]) < value){
+            value = fabsf(firstVector[i]);
+            k = i;
+        }
+    }
+    linearilyindependent[k] = 1;
+    float secondVector[3];
+    float thirdVector[3];
+    // Compute crossproduct
+    CrossProduct(secondVector, firstVector, linearilyindependent);
+    float secondVectorNorm = sqrt((secondVector[0] * secondVector[0] + secondVector[1] * secondVector[1] + secondVector[2] * secondVector[2]));
+    for (int i = 0; i<3; i++)
+        secondVector[i] /= secondVectorNorm;
+    CrossProduct(thirdVector, firstVector, secondVector);
+    float* columns[3] = {firstVector, secondVector, thirdVector};
+    for (int i = 0; i<3; i++)
+    {
+        for(int j = 0; j<3; j++){
+            changeOfBasisMatrix[i][j] = columns[j][i];
+        }
+    }
+    
+}
+
+
 int main() {
 
     glfwInit();
@@ -182,6 +228,7 @@ int main() {
 
     // Här säger vi att vi ska måla i detta fönstret
     glfwMakeContextCurrent(window);
+    //glfwSwapInterval(1);
 
     // För att kunna använda alla OpenGL funktioner?
     gladLoadGL();
@@ -229,8 +276,11 @@ int main() {
     int timeLoc  = glGetUniformLocation(shader, "uTime");
     int colorLoc = glGetUniformLocation(shader, "uColor");
 
+
+
     while (!glfwWindowShouldClose(window))
     {
+
         // Clearar med filter för depth så vi inte målar saker som är bakom annat.
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         float timeValue = static_cast<float>(glfwGetTime());
