@@ -145,7 +145,57 @@ void ONBasis(float changeOfBasisMatrix[3][3], float firstVector[3])
     
 }
 
+void matmul3x3(float AB[3][3], const float A[3][3], const float B[3][3])
+{
+    for (int i = 0; i<3; i++)
+    {
+        for (int j = 0; j<3; j++)
+        {
+            AB[i][j] = 0;
+            for (int k = 0; k<3; k++)
+                AB[i][j] += A[i][k] * B[k][j];
+        }
+    }
+}
 
+void transpose(float matrixTranspose[3][3], const float matrix[3][3])
+{
+    for(int i = 0; i<3; i++)
+    {
+        for (int j = 0; j<3; j++)
+        {
+            matrixTranspose[i][j] = matrix[j][i];
+        }
+    }
+}
+
+
+
+void xRotationMatrix(float rotationMatrix[3][3],float standardToNew[3][3], float angle)
+{
+    float c = cosf(angle);
+    float s = sinf(angle);
+    float newToStandard[3][3];
+
+    for(int i = 0; i<3; i++)
+    {
+        for (int j = 0; j<3; j++)
+        {
+            newToStandard[i][j] = standardToNew[j][i];
+        }
+    }
+
+
+    float xRotation[3][3] = {
+        {1, 0, 0},
+        {0, c, -s},
+        {0, s, c},
+    };
+    float temp[3][3];
+    matmul3x3(temp, xRotation, standardToNew);
+    matmul3x3(rotationMatrix, newToStandard, temp);
+}
+ 
 int main() {
 
     glfwInit();
@@ -275,6 +325,11 @@ int main() {
     
     int timeLoc  = glGetUniformLocation(shader, "uTime");
     int colorLoc = glGetUniformLocation(shader, "uColor");
+    int rotLoc = glGetUniformLocation(shader, "uRotation");
+
+    float axis[3] = {1,1,1};
+    float standardToNew[3][3];
+    ONBasis(standardToNew, axis);
 
 
 
@@ -284,9 +339,10 @@ int main() {
         // Clearar med filter för depth så vi inte målar saker som är bakom annat.
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         float timeValue = static_cast<float>(glfwGetTime());
-
-        if (timeLoc != -1)
-            glUniform1f(timeLoc, timeValue);
+        float rotationMatrix[3][3];
+        xRotationMatrix(rotationMatrix, standardToNew, timeValue);
+        if (rotLoc != -1)
+            glUniformMatrix3fv(rotLoc, 1, GL_TRUE, &rotationMatrix[0][0]);
             
         glBindVertexArray(VAO);
         glDrawArrays(GL_TRIANGLES, 0, 36);    
