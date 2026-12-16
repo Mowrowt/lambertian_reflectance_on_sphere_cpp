@@ -195,7 +195,31 @@ void xRotationMatrix(float rotationMatrix[3][3],float newToStandard[3][3], float
     matmul3x3(temp, xRotation, standardToNew);
     matmul3x3(rotationMatrix, newToStandard, temp);
 }
- 
+
+
+// Skapar kuben korrekt men jag måste lägga till normalen på något smart sätt
+void CreateCube(GLfloat vertices[108], GLfloat corners[24])
+{
+    GLuint indices[36] = {
+        1,2,3,      0,2,3,
+        0,1,5,      0,4,5,
+        0,4,7,      0,3,7,
+        6,1,2,      6,1,5,
+        6,2,3,      6,3,7,
+        6,4,7,      6,4,5,
+    };
+    for (int i =0; i<12; i++)
+    {
+        for  (int j = 0; j<3; j++)
+        {
+            for (int k = 0; k<3; k++)
+            {
+                vertices[i*9 + j*3 + k] = corners[indices[i*3+j]*3 + k];
+            }
+        }
+    }
+}
+
 int main() {
 
     glfwInit();
@@ -206,64 +230,72 @@ int main() {
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
 
-    // Detta kommer bli tre sidor av en kub som vi kan använda för att se om shaders funkar senare :)
-    GLfloat vertices[] = {
-        // --- Befintliga sidor ---
-        // Baksida (z = -0.5f, normal: 0, 0, -1)
-        -0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
-         0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
-        -0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
-
-        -0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
-         0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
-         0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
-
-        // Framsida (z = 0.5f, normal: 0, 0, 1)
-        -0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
-         0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
-        -0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
-
-        -0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
-         0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
-         0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
-
-        // Högersida (x = 0.5f, normal: 1, 0, 0)
-         0.5f, -0.5f,  0.5f,    1.0f,  0.0f,  0.0f,
-         0.5f,  0.5f,  0.5f,    1.0f,  0.0f,  0.0f,
-         0.5f, -0.5f, -0.5f,    1.0f,  0.0f,  0.0f,
-
-         0.5f, -0.5f, -0.5f,    1.0f,  0.0f,  0.0f,
-         0.5f,  0.5f,  0.5f,    1.0f,  0.0f,  0.0f,
-         0.5f,  0.5f, -0.5f,    1.0f,  0.0f,  0.0f,
-
-        // --- Resterande sidor ---
-        // Vänstersida (x = -0.5f, normal: -1, 0, 0)
-        -0.5f,  0.5f,  0.5f,   -1.0f,  0.0f,  0.0f,
-        -0.5f,  0.5f, -0.5f,   -1.0f,  0.0f,  0.0f,
-        -0.5f, -0.5f, -0.5f,   -1.0f,  0.0f,  0.0f,
-
-        -0.5f, -0.5f, -0.5f,   -1.0f,  0.0f,  0.0f,
-        -0.5f, -0.5f,  0.5f,   -1.0f,  0.0f,  0.0f,
-        -0.5f,  0.5f,  0.5f,   -1.0f,  0.0f,  0.0f,
-
-        // Ovansida / topp (y = 0.5f, normal: 0, 1, 0)
-        -0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f,
-        -0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f,
-         0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f,
-
-         0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f,
-         0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f,
-        -0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f,
-
-        // Undersida / botten (y = -0.5f, normal: 0, -1, 0)
-        -0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f,
-        -0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f,
-         0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f,
-
-         0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f,
-         0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f,
-        -0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f
+    GLfloat vertices[108];
+    GLfloat r = 0.5;
+    GLfloat corners[24] = {
+        -r,r,-r,     r,r,-r,
+        r,-r,-r,     -r,-r,-r,
+        -r,r,r,     r,r,r,
+        r,-r,r,     -r,-r,r,
     };
+    CreateCube(vertices, corners);
+//    GLfloat vertices[] = {
+//        // --- Befintliga sidor ---
+//        // Baksida (z = -0.5f, normal: 0, 0, -1)
+//        -0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
+//         0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
+//        -0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
+//
+//        -0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
+//         0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
+//         0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f,
+//
+//        // Framsida (z = 0.5f, normal: 0, 0, 1)
+//        -0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
+//         0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
+//        -0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
+//
+//        -0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
+//         0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
+//         0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f,
+//
+//        // Högersida (x = 0.5f, normal: 1, 0, 0)
+//         0.5f, -0.5f,  0.5f,    1.0f,  0.0f,  0.0f,
+//         0.5f,  0.5f,  0.5f,    1.0f,  0.0f,  0.0f,
+//         0.5f, -0.5f, -0.5f,    1.0f,  0.0f,  0.0f,
+//
+//         0.5f, -0.5f, -0.5f,    1.0f,  0.0f,  0.0f,
+//         0.5f,  0.5f,  0.5f,    1.0f,  0.0f,  0.0f,
+//         0.5f,  0.5f, -0.5f,    1.0f,  0.0f,  0.0f,
+//
+//        // --- Resterande sidor ---
+//        // Vänstersida (x = -0.5f, normal: -1, 0, 0)
+//        -0.5f,  0.5f,  0.5f,   -1.0f,  0.0f,  0.0f,
+//        -0.5f,  0.5f, -0.5f,   -1.0f,  0.0f,  0.0f,
+//        -0.5f, -0.5f, -0.5f,   -1.0f,  0.0f,  0.0f,
+//
+//        -0.5f, -0.5f, -0.5f,   -1.0f,  0.0f,  0.0f,
+//        -0.5f, -0.5f,  0.5f,   -1.0f,  0.0f,  0.0f,
+//        -0.5f,  0.5f,  0.5f,   -1.0f,  0.0f,  0.0f,
+//
+//        // Ovansida / topp (y = 0.5f, normal: 0, 1, 0)
+//        -0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f,
+//        -0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f,
+//         0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f,
+//
+//         0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f,
+//         0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f,
+//        -0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f,
+//
+//        // Undersida / botten (y = -0.5f, normal: 0, -1, 0)
+//        -0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f,
+//        -0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f,
+//         0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f,
+//
+//         0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f,
+//         0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f,
+//        -0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f
+//    };
 
     // Här skapar vi fönstret som kommer visa våra fina renderingar!
     GLFWwindow* window = glfwCreateWindow(800, 800, "Lambertian Reflectance", NULL, NULL);
@@ -278,7 +310,7 @@ int main() {
 
     // Här säger vi att vi ska måla i detta fönstret
     glfwMakeContextCurrent(window);
-    //glfwSwapInterval(1);
+    glfwSwapInterval(1);
 
     // För att kunna använda alla OpenGL funktioner?
     gladLoadGL();
@@ -327,7 +359,7 @@ int main() {
     int colorLoc = glGetUniformLocation(shader, "uColor");
     int rotLoc = glGetUniformLocation(shader, "uRotation");
 
-    float axis[3] = {1,1,1};
+    float axis[3] = {0.08,1,0.08};
     float newToStandard[3][3];
     ONBasis(newToStandard, axis);
 
