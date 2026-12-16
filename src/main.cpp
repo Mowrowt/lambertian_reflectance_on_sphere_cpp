@@ -211,13 +211,15 @@ void vecsFromTriangle(GLfloat vec1[3], GLfloat vec2[3], const GLfloat triangle[9
 // Skapar kuben korrekt men jag måste lägga till normalen på något smart sätt
 void CreateCube(GLfloat vertices[216], GLfloat corners[24])
 {
+
+    // For further information on exactly how I chose these indices, check CreateCubeMaths.pdf in the mathematics directory
     GLuint indices[36] = {
         0,2,1,      0,3,2,
         0,1,5,      0,5,4,
         0,4,7,      0,7,3,
         6,1,2,      6,5,1,
         6,2,3,      6,3,7,
-        6,4,7,      6,5,4,
+        6,7,4,      6,4,5,
     };
     for (int i =0; i<12; i++) // Two triangles on 6 sides
     {
@@ -235,10 +237,11 @@ void CreateCube(GLfloat vertices[216], GLfloat corners[24])
         }
         vecsFromTriangle(vec1, vec2, trianglePoints);
         CrossProduct(normal, vec1, vec2);
+        GLfloat normalLen = normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2];
         for (int j = 0; j<3; j++)
         {
             for (int k = 0; k<3; k++){
-                vertices[i*18 + j*6 + 3 + k] = -normal[k];
+                vertices[i*18 + j*6 + 3 + k] = normal[k]/normalLen;
             }
         }
 
