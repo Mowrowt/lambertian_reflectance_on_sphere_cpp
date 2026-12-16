@@ -196,27 +196,52 @@ void xRotationMatrix(float rotationMatrix[3][3],float newToStandard[3][3], float
     matmul3x3(rotationMatrix, newToStandard, temp);
 }
 
+void vecsFromTriangle(GLfloat vec1[3], GLfloat vec2[3], const GLfloat triangle[9])
+{
+    GLfloat startPoint[3] = {triangle[0], triangle[1], triangle[2]};
+    for (int i = 0; i<3; i++)
+    {
+        GLfloat value = startPoint[i];
+        vec1[i] = triangle[3 + i] - value;
+        vec2[i] = triangle[6 + i] - value;
+    }
+}
+
 
 // Skapar kuben korrekt men jag måste lägga till normalen på något smart sätt
-void CreateCube(GLfloat vertices[108], GLfloat corners[24])
+void CreateCube(GLfloat vertices[216], GLfloat corners[24])
 {
     GLuint indices[36] = {
-        1,2,3,      0,2,3,
-        0,1,5,      0,4,5,
-        0,4,7,      0,3,7,
-        6,1,2,      6,1,5,
+        0,2,1,      0,3,2,
+        0,1,5,      0,5,4,
+        0,4,7,      0,7,3,
+        6,1,2,      6,5,1,
         6,2,3,      6,3,7,
-        6,4,7,      6,4,5,
+        6,4,7,      6,5,4,
     };
-    for (int i =0; i<12; i++)
+    for (int i =0; i<12; i++) // Two triangles on 6 sides
     {
-        for  (int j = 0; j<3; j++)
+        GLfloat trianglePoints[9];
+        GLfloat vec1[3];
+        GLfloat vec2[3];
+        GLfloat normal[3];
+        for  (int j = 0; j<3; j++) // each triangle consist of three points
         {
-            for (int k = 0; k<3; k++)
+            for (int k = 0; k<3; k++) // each point consists of three scalars
             {
-                vertices[i*9 + j*3 + k] = corners[indices[i*3+j]*3 + k];
+                vertices[i*18 + j*6 + k] = corners[indices[i*3+j]*3 + k]; // we use j * 6 instead of j * 3 to save space for the normals
+                trianglePoints[j*3 + k] = corners[indices[i*3+j]*3 + k];
             }
         }
+        vecsFromTriangle(vec1, vec2, trianglePoints);
+        CrossProduct(normal, vec1, vec2);
+        for (int j = 0; j<3; j++)
+        {
+            for (int k = 0; k<3; k++){
+                vertices[i*18 + j*6 + 3 + k] = -normal[k];
+            }
+        }
+
     }
 }
 
@@ -230,7 +255,7 @@ int main() {
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
 
-    GLfloat vertices[108];
+    GLfloat vertices[216];
     GLfloat r = 0.5;
     GLfloat corners[24] = {
         -r,r,-r,     r,r,-r,
