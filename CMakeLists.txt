@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(opengl_playground LANGUAGES C CXX)
+project(lambertian_reflectance LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

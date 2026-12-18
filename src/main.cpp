@@ -248,6 +248,11 @@ void CreateCube(GLfloat vertices[216], GLfloat corners[24])
     }
 }
 
+void CreateIcosphere(GLfloat vertices[], int subdivisions, float radius)
+{
+    
+}
+
 int main() {
 
     glfwInit();
